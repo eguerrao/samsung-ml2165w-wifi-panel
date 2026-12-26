@@ -1,0 +1,5 @@
+test_page_qpdl.prn
+------------------
+QPDL fixture for Samsung ML-2160 Series used as the test page.
+Source: https://github.com/wjdob/samsung-ml2160-macos-driver
+License: MIT (Copyright (c) 2026 wjdob)

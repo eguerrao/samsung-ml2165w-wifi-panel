@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ML-2165W · Web Service</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="sws-page">
+    <header class="sws-header">
+      <div class="sws-brand">
+        <div class="logo-main">ML-2165W</div>
+        <div class="logo-sub">Web Service</div>
+        <div class="logo-tiny">Embedded Web Panel</div>
+      </div>
+      <div class="sws-model">Samsung ML-2165W / ML-2160 Series</div>
+      <div class="sws-top-links">
+        <a id="sync-thru-link" href="#" target="_blank" rel="noopener">Original SyncThru</a>
+        <span class="sep">|</span>
+        <a id="cups-link" href="http://localhost:631/printers" target="_blank" rel="noopener">CUPS queues</a>
+        <span class="sep">|</span>
+        <button id="refresh-btn" class="link-button" type="button">Refresh</button>
+      </div>
+    </header>
+
+    <nav class="sws-nav" aria-label="Sections">
+      <a href="#home" class="active">Home</a>
+      <a href="#supplies">Supplies</a>
+      <a href="#wifi">Wi‑Fi Setup</a>
+      <a href="#history">History</a>
+      <a href="#network">Network</a>
+    </nav>
+
+    <div class="sws-frame">
+      <main class="sws-main">
+        <div id="offline-banner" class="banner hidden" role="alert">
+          <strong>No connection to the printer.</strong>
+          <span id="offline-detail">Retrying automatically.</span>
+        </div>
+
+        <section id="home" class="sws-panel">
+          <div class="sws-panel-title">
+            <span>Home</span>
+            <span class="panel-title-right"><span id="status-pill" class="pill pill-muted"><span class="dot"></span><span id="status-pill-text">Connecting…</span></span></span>
+          </div>
+          <div class="panel-body">
+            <div class="section-title">Device Information</div>
+            <div class="device-info-layout">
+              <div class="printer-figure" aria-hidden="true">
+                <svg viewBox="0 0 190 135" width="170" height="120" role="img">
+                  <rect x="25" y="18" width="140" height="38" rx="3" fill="#f7f7f7" stroke="#777" stroke-width="1.5"/>
+                  <rect x="38" y="27" width="114" height="18" rx="2" fill="#e9e9e9" stroke="#999"/>
+                  <path d="M42 56h106l12 34H30z" fill="#e6e6e6" stroke="#777" stroke-width="1.5"/>
+                  <rect x="48" y="62" width="94" height="17" fill="#cfcfcf" stroke="#888"/>
+                  <rect x="55" y="87" width="80" height="29" fill="#f4f4f4" stroke="#777"/>
+                  <rect x="63" y="95" width="64" height="13" fill="#fff" stroke="#aaa"/>
+                  <circle cx="154" cy="69" r="3" fill="#5d8f3f" stroke="#456d2f"/>
+                  <text x="95" y="106" text-anchor="middle" font-family="Verdana,Arial,sans-serif" font-size="9" font-weight="bold" fill="#444">SAMSUNG</text>
+                  <path d="M55 119h80" stroke="#777" stroke-width="1.5"/>
+                </svg>
+              </div>
+              <div class="device-status-block">
+                <p class="label-line">
+                  <span class="label">Status:</span>
+                  <strong id="state-title">—</strong>
+                </p>
+                <p class="label-line">
+                  <span class="label">Alert:</span>
+                  <span id="reasons-chips" class="chips"></span>
+                </p>
+                <p id="state-message" class="state-message">Waiting for data…</p>
+                <p class="label-line small-line">
+                  <span class="label">Latency:</span>
+                  <span id="latency" class="muted">—</span>
+                </p>
+                <div class="actions">
+                  <button id="test-print-btn" class="btn btn-primary" type="button"><span>Print test page</span></button>
+                </div>
+              </div>
+              <table class="info-table">
+                <tbody>
+                  <tr><th>Model Name</th><td id="kv-model">—</td></tr>
+                  <tr><th>Host Name</th><td id="kv-hostname" class="mono">—</td></tr>
+                  <tr><th>Serial Number</th><td id="kv-serial" class="mono">—</td></tr>
+                  <tr>
+                    <th>IP Address</th>
+                    <td>
+                      <button id="copy-ip" class="ip-copy" type="button" title="Copy IP address">
+                        <code id="ip-value">—</code>
+                        <span class="copy-label">Copy</span>
+                      </button>
+                    </td>
+                  </tr>
+                  <tr><th>MAC Address</th><td id="kv-mac" class="mono">—</td></tr>
+                  <tr><th>Firmware</th><td id="kv-firmware">—</td></tr>
+                  <tr><th>Engine</th><td id="kv-engine">—</td></tr>
+                  <tr><th>NIC</th><td id="kv-nic">—</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="section-title">Usage Information</div>
+            <table class="data-table compact-table">
+              <tbody>
+                <tr><th>Pages Printed</th><td id="metric-pages">—</td><th>Queued Jobs</th><td id="metric-queued">—</td></tr>
+                <tr><th>Uptime</th><td id="metric-uptime">—</td><th>Panel Updated</th><td id="last-update" class="mono">—</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="supplies" class="sws-panel">
+          <div class="sws-panel-title">
+            <span>Supplies Information</span>
+            <span class="panel-title-right">Toner &amp; consumables</span>
+          </div>
+          <div class="panel-body">
+            <table class="data-table supplies-table">
+              <thead>
+                <tr><th>Cartridge</th><th>Remaining</th><th>Status</th><th>Level / Capacity</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Black Toner</td>
+                  <td class="gauge-cell">
+                    <div id="toner-ring" class="toner-ring" style="--pct:0">
+                      <div class="toner-inner">
+                        <strong id="toner-pct">—</strong>
+                      </div>
+                    </div>
+                    <div class="progress toner-progress"><div id="toner-bar" class="progress-fill"></div></div>
+                  </td>
+                  <td><span id="toner-badge" class="badge">—</span></td>
+                  <td><span id="toner-fraction" class="mono">—</span></td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div class="section-title">Other Consumables</div>
+            <div id="other-supplies" class="supply-list"></div>
+          </div>
+        </section>
+
+        <section id="wifi" class="sws-panel" aria-labelledby="wifi-title">
+          <div class="sws-panel-title">
+            <span id="wifi-title">Wi‑Fi Setup over USB</span>
+            <span class="panel-title-right">
+              <span id="usb-wifi-pill" class="pill pill-muted"><span class="dot"></span><span id="usb-wifi-pill-text">Checking USB…</span></span>
+            </span>
+          </div>
+          <div class="panel-body">
+            <p class="intro-note">Connect the printer to this computer with a USB cable to scan networks, configure Wi‑Fi or use WPS. This panel exists because Samsung's macOS driver/application no longer works on recent macOS versions.</p>
+            <div id="wifi-usb-hint" class="wifi-hint hidden"></div>
+
+            <div class="section-title">Current Wireless Status</div>
+            <table class="data-table compact-table wifi-status-table">
+              <tbody>
+                <tr><th>Link Status</th><td id="wifi-link">—</td><th>Current SSID</th><td id="wifi-current-ssid">—</td></tr>
+                <tr><th>IP Address</th><td id="wifi-current-ip" class="mono">—</td><th>Signal Quality</th><td id="wifi-current-quality">—</td></tr>
+                <tr><th>Channel</th><td id="wifi-current-channel">—</td><th>Wi‑Fi Direct</th><td id="wifi-current-direct">—</td></tr>
+              </tbody>
+            </table>
+
+            <div class="wifi-grid">
+              <div class="wifi-panel">
+                <div class="panel-head">
+                  <h4>Networks Found</h4>
+                  <span id="wifi-scan-count" class="badge badge-muted">Not scanned</span>
+                </div>
+                <div id="wifi-networks" class="net-list">
+                  <p class="muted small">Click <strong>Scan networks</strong> to see the networks detected by the printer. Then choose one to fill the form.</p>
+                </div>
+              </div>
+
+              <form id="wifi-form" class="wifi-form" autocomplete="off">
+                <div class="panel-head">
+                  <h4>Configure Network</h4>
+                  <button id="wifi-scan-btn" class="btn" type="button" disabled>Scan networks</button>
+                </div>
+
+                <table class="form-table">
+                  <tbody>
+                    <tr>
+                      <th>Network (SSID)</th>
+                      <td colspan="3"><input id="wifi-ssid" name="ssid" type="text" required maxlength="32" placeholder="Wi‑Fi network name"></td>
+                    </tr>
+                    <tr>
+                      <th>Security</th>
+                      <td>
+                        <select id="wifi-security">
+                          <option value="WPA2">WPA2</option>
+                          <option value="WPA">WPA</option>
+                          <option value="WEP">WEP</option>
+                          <option value="None">Open (no key)</option>
+                        </select>
+                      </td>
+                      <th>Encryption</th>
+                      <td>
+                        <select id="wifi-encryption">
+                          <option value="AES">AES</option>
+                          <option value="TKIP+AES">TKIP+AES</option>
+                          <option value="TKIP">TKIP</option>
+                          <option value="WEP128">WEP128</option>
+                          <option value="WEP64">WEP64</option>
+                          <option value="None">None</option>
+                        </select>
+                      </td>
+                    </tr>
+                    <tr>
+                      <th>Wi‑Fi Password</th>
+                      <td colspan="3">
+                        <div class="password-wrap">
+                          <input id="wifi-password" name="password" type="password" autocomplete="new-password" placeholder="Network key">
+                          <button id="wifi-toggle-pw" type="button" class="btn">Show</button>
+                        </div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <th>Channel</th>
+                      <td><input id="wifi-channel" name="channel" type="text" inputmode="numeric" placeholder="Auto"></td>
+                      <th>IP Assignment</th>
+                      <td>
+                        <select id="wifi-ipmode">
+                          <option value="DHCP">DHCP</option>
+                          <option value="Static">Static</option>
+                        </select>
+                      </td>
+                    </tr>
+                    <tr class="static-row hidden" id="wifi-ip-label">
+                      <th>IP Address</th>
+                      <td colspan="3"><input id="wifi-ip" type="text" placeholder="192.168.1.50" inputmode="decimal"></td>
+                    </tr>
+                    <tr class="static-row hidden" id="wifi-subnet-label">
+                      <th>Netmask</th>
+                      <td><input id="wifi-subnet" type="text" placeholder="255.255.255.0" inputmode="decimal"></td>
+                      <th>Gateway</th>
+                      <td><input id="wifi-gateway" type="text" placeholder="192.168.1.1" inputmode="decimal"></td>
+                    </tr>
+                  </tbody>
+                </table>
+
+                <div class="form-actions">
+                  <button id="wifi-apply-btn" class="btn btn-primary" type="submit" disabled>Apply Wi‑Fi Configuration</button>
+                  <button id="usb-test-page-btn" class="btn" type="button" disabled>USB test page</button>
+                </div>
+                <p class="muted small form-note">The password is not stored by the panel; it is only sent to the printer. If the change applies, the printer will disconnect from USB/network for a few seconds and appear with the new IP.</p>
+
+                <div class="wps-row">
+                  <div>
+                    <strong>WPS Quick Pairing (PBC)</strong>
+                    <p class="muted small">Start WPS here and press the router's WPS button within 2 minutes.</p>
+                  </div>
+                  <div class="wps-actions">
+                    <button id="wps-start-btn" class="btn" type="button" disabled>Start WPS</button>
+                    <button id="wps-cancel-btn" class="btn" type="button" disabled>Cancel WPS</button>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <section id="history" class="sws-panel">
+          <div class="sws-panel-title">
+            <span>History</span>
+            <span class="panel-title-right"><span id="events-count" class="badge badge-muted">0</span></span>
+          </div>
+          <div class="panel-body">
+            <ol id="events-list" class="timeline"></ol>
+          </div>
+        </section>
+
+        <section id="network" class="sws-panel">
+          <div class="sws-panel-title">
+            <span>Network &amp; Services</span>
+            <span class="panel-title-right">Connection details</span>
+          </div>
+          <div class="panel-body">
+            <table class="info-table network-table">
+              <tbody>
+                <tr>
+                  <th>IPP URI</th>
+                  <td>
+                    <code id="net-ipp">—</code>
+                    <button class="mini-btn" type="button" data-copy="net-ipp">Copy</button>
+                  </td>
+                </tr>
+                <tr>
+                  <th>Raw / JetDirect</th>
+                  <td>
+                    <code id="net-raw">—</code>
+                    <button class="mini-btn" type="button" data-copy="net-raw">Copy</button>
+                  </td>
+                </tr>
+                <tr><th>mDNS Hostname</th><td><code id="net-mdns">—</code></td></tr>
+                <tr><th>Supported IPP Formats</th><td id="net-formats">—</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+
+      <aside class="sws-sidebar" aria-label="Information Desk">
+        <div class="sidebar-head"><span>Information Desk</span><span class="sidebar-arrows">»</span></div>
+        <div class="sidebar-body">
+          <div class="side-block">
+            <h4>Printer</h4>
+            <p class="side-device-name">Samsung ML-2165W<br><span>ML-2160 Series</span></p>
+            <p class="muted small">Local open-source panel for status, supplies and Wi‑Fi setup.</p>
+          </div>
+          <div class="side-block">
+            <h4>Recent Links</h4>
+            <ul class="side-links">
+              <li><a href="#home">Home</a></li>
+              <li><a href="#supplies">Supplies Information</a></li>
+              <li><a href="#wifi">Wi‑Fi Setup</a></li>
+              <li><a href="#history">Event History</a></li>
+              <li><a href="#network">Network &amp; Services</a></li>
+            </ul>
+          </div>
+          <div class="side-block">
+            <h4>Quick Help</h4>
+            <ul class="side-help">
+              <li>Wi‑Fi configuration needs a USB connection to the Mac running this panel.</li>
+              <li>Use <em>Apply Wi‑Fi Configuration</em> to join a network without Samsung software.</li>
+              <li>Keep the panel on a trusted local network only.</li>
+            </ul>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="sws-footer">
+      <span>ML-2165W Local Web Service · Open-source project, not affiliated with Samsung Electronics</span>
+      <span>Refresh: every 5 s</span>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
