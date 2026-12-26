@@ -616,3 +616,4 @@ code, .mono, .mono * { font-family: "Courier New", Courier, monospace; font-size
 }
 
 .link-button:disabled { color: #888; cursor: default; }
+.toner-detail-table { margin-top: 8px; }

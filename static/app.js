@@ -132,6 +132,9 @@ function renderStatus(data) {
     const bar = $("toner-bar");
     bar.style.width = `${pct}%`;
     bar.className = `progress-fill ${cls}`;
+    setText("toner-model", toner.model || "Not reported");
+    setText("toner-vendor", toner.vendor || "—");
+    setText("toner-serial", toner.serial || "—");
   } else {
     const ring = $("toner-ring");
     ring.style.setProperty("--pct", 0);
@@ -139,6 +142,9 @@ function renderStatus(data) {
     setText("toner-badge", "No data");
     $("toner-badge").className = "badge badge-muted";
     setText("toner-fraction", "—");
+    setText("toner-model", "Not reported");
+    setText("toner-vendor", "—");
+    setText("toner-serial", "—");
     $("toner-bar").style.width = "0%";
   }
 

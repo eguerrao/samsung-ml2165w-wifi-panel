@@ -14,7 +14,7 @@ Information Desk sidebar) instead of a generic dashboard theme.
 ## Features
 
 - Live status over **IPP** and **SNMP**: idle/processing state, messages, alerts.
-- Black toner level, capacity, and remaining consumables (fuser, rollers).
+- Black toner level, capacity, cartridge model/vendor/CRUM serial (via Samsung private MIB), and remaining consumables (fuser, rollers).
 - Page count, queued jobs, and printer uptime.
 - Model, serial number, firmware, engine, NIC, hostname, and MAC address.
 - Network info: IPP URI, raw/JetDirect, mDNS, and supported IPP formats.

@@ -67,6 +67,11 @@ PAGE_COUNT = "1.3.6.1.2.1.43.10.2.1.4.1.1"
 MIB_MODEL = "1.3.6.1.2.1.43.5.1.1.16.1"
 MIB_SERIAL = "1.3.6.1.2.1.43.5.1.1.17.1"
 
+# Samsung private MIB: toner cartridge details (example: MLT-D101S)
+TONER_VENDOR = "1.3.6.1.4.1.236.11.5.11.53.61.5.2.1.5.1.1"
+TONER_MODEL = "1.3.6.1.4.1.236.11.5.11.53.61.5.2.1.6.1.1"
+TONER_SERIAL = "1.3.6.1.4.1.236.11.5.11.53.61.5.2.1.7.1.1"
+
 SUPPLY_COUNT = 6
 
 
@@ -946,6 +951,7 @@ def build_status(force: bool = False) -> dict:
     snmp_oids = [
         SYS_DESCR, SYS_UPTIME, SYS_CONTACT, SYS_NAME, SYS_LOCATION,
         HR_PRINTER_STATUS, PAGE_COUNT, MIB_MODEL, MIB_SERIAL,
+        TONER_VENDOR, TONER_MODEL, TONER_SERIAL,
     ]
     for i in range(1, SUPPLY_COUNT + 1):
         snmp_oids += [
@@ -1011,13 +1017,19 @@ def build_status(force: bool = False) -> dict:
         percent = None
         if isinstance(level, int) and isinstance(maximum, int) and maximum > 0 and level >= 0:
             percent = max(0.0, min(100.0, level * 100.0 / maximum))
-        supplies.append({
+        is_toner = "toner" in name.lower()
+        item = {
             "name": re.sub(r"\s*S/N\s*:.*$", "", name).strip(),
             "level": level if isinstance(level, int) else None,
             "max": maximum if isinstance(maximum, int) else None,
             "percent": round(percent, 1) if percent is not None else None,
-            "is_toner": "toner" in name.lower(),
-        })
+            "is_toner": is_toner,
+        }
+        if is_toner:
+            for field, oid in (("model", TONER_MODEL), ("vendor", TONER_VENDOR), ("serial", TONER_SERIAL)):
+                val = snmp.get(oid)
+                item[field] = val.strip() if isinstance(val, str) and val.strip() else None
+        supplies.append(item)
 
     toner = next((s for s in supplies if s["is_toner"]), None)
     other_supplies = [s for s in supplies if not s["is_toner"]]
